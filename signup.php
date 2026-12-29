@@ -1,37 +1,38 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>LMS</title>
-	<meta charset="utf-8" name="viewport" content="width=device-width,intial-scale=1">
+	<title>LMS | Register</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" type="text/css" href="bootstrap-4.4.1/css/bootstrap.min.css">
   	<script type="text/javascript" src="bootstrap-4.4.1/js/juqery_latest.js"></script>
   	<script type="text/javascript" src="bootstrap-4.4.1/js/bootstrap.min.js"></script>
+	<style type="text/css">
+		#main_content{
+			padding: 50px;
+			background-color: whitesmoke;
+		}
+		#side_bar{
+			background-color: whitesmoke;
+			padding: 50px;
+			width: 300px;
+			height: 450px;
+		}
+	</style>
 </head>
-<style type="text/css">
-	#main_content{
-		padding: 50px;
-		background-color: whitesmoke;
-	}
-	#side_bar{
-		background-color: whitesmoke;
-		padding: 50px;
-		width: 300px;
-		height: 450px;
-	}
-</style>
 <body>
-	<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+	<nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Primary navigation">
 		<div class="container-fluid">
 			<div class="navbar-header">
-				<a class="navbar-brand" href="#">Library Management System (LMS)</a>
+				<a class="navbar-brand" href="index.php">Library Management System (LMS)</a>
 			</div>
 	
 		    <ul class="nav navbar-nav navbar-right">
 		      <li class="nav-item">
-		        <a class="nav-link" href="index.php">Admin Login</a>
+		        <a class="nav-link" href="admin/index.php">Admin Login</a>
 		      </li>
 		      <li class="nav-item">
-		        <a class="nav-link" href="#"></span>Register</a>
+		        <a class="nav-link active" href="signup.php" aria-current="page">Register</a>
 		      </li>
 		      <li class="nav-item">
 		        <a class="nav-link" href="index.php">Login</a>
@@ -39,51 +40,57 @@
 		    </ul>
 		</div>
 	</nav><br>
-	<span><marquee>This is library mangement system. Library opens at 8:00 AM and close at 8:00 PM</marquee></span><br><br>
+	<div class="container-fluid">
+		<div class="alert alert-info mb-3" role="status">
+			This is the Library Management System. The library opens at 8:00 AM and closes at 8:00 PM.
+		</div>
+	</div>
+	<main class="container-fluid">
 	<div class="row">
-		<div class="col-md-4" id="side_bar">
+		<aside class="col-md-4" id="side_bar" aria-label="Library hours and facilities">
 			<h5>Library Timing</h5>
 			<ul>
 				<li>Opening: 8:00 AM</li>
 				<li>Closing: 8:00 PM</li>
 				<li>(Sunday Off)</li>
 			</ul>
-			<h5>What We provide ?</h5>
+			<h5>What We provide?</h5>
 			<ul>
 				<li>Full furniture</li>
-				<li>Free Wi-fi</li>
-				<li>News Papers</li>
+				<li>Free Wi-Fi</li>
+				<li>Newspapers</li>
 				<li>Discussion Room</li>
 				<li>RO Water</li>
-				<li>Peacefull Environment</li>
+				<li>Peaceful Environment</li>
 			</ul>
-		</div>
-		<div class="col-md-8" id="main_content">
-			<center><h3><u>User Registration Form</u></h3></center>
+		</aside>
+		<section class="col-md-8" id="main_content" aria-labelledby="signup-heading">
+			<h3 class="text-center mb-4" id="signup-heading"><u>User Registration Form</u></h3>
 			<form action="register.php" method="post">
 				<div class="form-group">
 					<label for="name">Full Name:</label>
-					<input type="text" name="name" class="form-control" required>
+					<input type="text" id="name" name="name" class="form-control" autocomplete="name" required>
 				</div>
 				<div class="form-group">
 					<label for="email">Email ID:</label>
-					<input type="text" name="email" class="form-control" required>
+					<input type="email" id="email" name="email" class="form-control" autocomplete="email" required>
 				</div>
 				<div class="form-group">
 					<label for="password">Password:</label>
-					<input type="password" name="password" class="form-control" required>
+					<input type="password" id="password" name="password" class="form-control" autocomplete="new-password" required>
 				</div>
 				<div class="form-group">
 					<label for="mobile">Mobile:</label>
-					<input type="text" name="mobile" class="form-control" required>
+					<input type="tel" id="mobile" name="mobile" class="form-control" autocomplete="tel" required>
 				</div>
 				<div class="form-group">
 					<label for="address">Address:</label>
-					<textarea name="address" class="form-control" required></textarea> 
+					<textarea id="address" name="address" class="form-control" autocomplete="street-address" required></textarea> 
 				</div>
 				<button type="submit" class="btn btn-primary">Register</button>	
 			</form>
-		</div>
+		</section>
 	</div>
+	</main>
 </body>
 </html>
