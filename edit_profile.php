@@ -1,41 +1,61 @@
 <?php
 	session_start();
-	#fetch data from database
-	$connection = mysqli_connect("localhost","root","");
-	$db = mysqli_select_db($connection,"lms");
-	$name = "";
-	$email = "";
-	$mobile = "";
-	$address = "";
-	$query = "select * from users where email = '$_SESSION[email]'";
-	$query_run = mysqli_query($connection,$query);
-	while ($row = mysqli_fetch_assoc($query_run)){
-		$name = $row['name'];
-		$email = $row['email'];
-		$mobile = $row['mobile'];
-		$address = $row['address'];
+	if (!isset($_SESSION['email'])) {
+		header('Location: index.php');
+		exit;
 	}
+
+	$host = getenv('DB_HOST') ?: 'localhost';
+	$user = getenv('DB_USER') ?: 'root';
+	$pass = getenv('DB_PASS') ?: '';
+	$db_name = getenv('DB_NAME') ?: 'lms';
+
+	$name = '';
+	$email = '';
+	$mobile = '';
+	$address = '';
+
+	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	if ($connection) {
+		$stmt = mysqli_prepare($connection, 'SELECT name, email, mobile, address FROM users WHERE email = ? LIMIT 1');
+		$session_email = (string)$_SESSION['email'];
+		mysqli_stmt_bind_param($stmt, 's', $session_email);
+		if (mysqli_stmt_execute($stmt)) {
+			$result = mysqli_stmt_get_result($stmt);
+			if ($result && ($row = mysqli_fetch_assoc($result))) {
+				$name = (string)$row['name'];
+				$email = (string)$row['email'];
+				$mobile = (string)$row['mobile'];
+				$address = (string)$row['address'];
+			}
+		}
+		mysqli_stmt_close($stmt);
+		mysqli_close($connection);
+	}
+
+	$esc = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>Dashboard</title>
-	<meta charset="utf-8" name="viewport" content="width=device-width,intial-scale=1">
+	<title>LMS | Edit Profile</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" type="text/css" href="bootstrap-4.4.1/css/bootstrap.min.css">
   	<script type="text/javascript" src="bootstrap-4.4.1/js/juqery_latest.js"></script>
   	<script type="text/javascript" src="bootstrap-4.4.1/js/bootstrap.min.js"></script>
 </head>
 <body>
-	<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+	<nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Primary navigation">
 		<div class="container-fluid">
 			<div class="navbar-header">
-				<a class="navbar-brand" href="admin_dashboard.php">Library Management System (LMS)</a>
+				<a class="navbar-brand" href="user_dashboard.php">Library Management System (LMS)</a>
 			</div>
-			<font style="color: white"><span><strong>Welcome: <?php echo $_SESSION['name'];?></strong></span></font>
-			<font style="color: white"><span><strong>Email: <?php echo $_SESSION['email'];?></strong></font>
+			<span class="navbar-text text-white mr-3"><strong>Welcome: <?php echo $esc($_SESSION['name'] ?? ''); ?></strong></span>
+			<span class="navbar-text text-white mr-3"><strong>Email: <?php echo $esc($_SESSION['email'] ?? ''); ?></strong></span>
 		    <ul class="nav navbar-nav navbar-right">
 		      <li class="nav-item dropdown">
-	        	<a class="nav-link dropdown-toggle" data-toggle="dropdown">My Profile </a>
+	        	<a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-expanded="false">My Profile</a>
 	        	<div class="dropdown-menu">
 	        		<a class="dropdown-item" href="view_profile.php">View Profile</a>
 	        		<div class="dropdown-divider"></div>
@@ -45,37 +65,41 @@
 	        	</div>
 		      </li>
 		      <li class="nav-item">
-		        <a class="nav-link" href="../logout.php">Logout</a>
+		        <a class="nav-link" href="logout.php">Logout</a>
 		      </li>
 		    </ul>
 		</div>
 	</nav><br>
-	<span><marquee>This is library mangement system. Library opens at 8:00 AM and close at 8:00 PM</marquee></span><br><br>
-		<center><h4>Edit Profile</h4><br></center>
-		<div class="row">
-			<div class="col-md-4"></div>
+	<div class="container-fluid">
+		<div class="alert alert-info mb-3" role="status">
+			This is the Library Management System. The library opens at 8:00 AM and closes at 8:00 PM.
+		</div>
+	</div>
+	<main class="container-fluid">
+		<h4 class="text-center mb-4">Edit Profile</h4>
+		<div class="row justify-content-center">
 			<div class="col-md-4">
 				<form action="update.php" method="post">
 					<div class="form-group">
-						<label for="name">Name:</label>
-						<input type="text" class="form-control" name="name" value="<?php echo $name;?>">
+						<label for="edit-name">Name:</label>
+						<input type="text" id="edit-name" class="form-control" name="name" value="<?php echo $esc($name); ?>" autocomplete="name" required>
 					</div>
 					<div class="form-group">
-						<label for="email">Email:</label>
-						<input type="text" name="email" class="form-control" value="<?php echo $email;?>">
+						<label for="edit-email">Email:</label>
+						<input type="email" id="edit-email" name="email" class="form-control" value="<?php echo $esc($email); ?>" autocomplete="email" required>
 					</div>
 					<div class="form-group">
-						<label for="mobile">Mobile:</label>
-						<input type="text" name="mobile" class="form-control" value="<?php echo $mobile;?>">
+						<label for="edit-mobile">Mobile:</label>
+						<input type="tel" id="edit-mobile" name="mobile" class="form-control" value="<?php echo $esc($mobile); ?>" autocomplete="tel" required>
 					</div>
 					<div class="form-group">
-						<label for="mobile">Address:</label>
-						<textarea rows="3" cols="40" name="address" class="form-control"><?php echo $address;?></textarea>
+						<label for="edit-address">Address:</label>
+						<textarea rows="3" cols="40" id="edit-address" name="address" class="form-control" autocomplete="street-address" required><?php echo $esc($address); ?></textarea>
 					</div>
 					<button type="submit" name="update" class="btn btn-primary">Update</button>
 				</form>
 			</div>
-			<div class="col-md-4"></div>
 		</div>
+	</main>
 </body>
 </html>
