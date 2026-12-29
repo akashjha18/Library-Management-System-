@@ -1,61 +1,47 @@
 <?php
-	function get_author_count(){
-		$connection = mysqli_connect("localhost","root","");
-		$db = mysqli_select_db($connection,"lms");
-		$author_count = 0;
-		$query = "select count(*) as author_count from authors";
-		$query_run = mysqli_query($connection,$query);
-		while ($row = mysqli_fetch_assoc($query_run)){
-			$author_count = $row['author_count'];
+	function lms_table_count($table){
+		$allowed = array('authors', 'users', 'books', 'issued_books', 'category');
+		if (!in_array($table, $allowed, true)) {
+			return 0;
 		}
-		return($author_count);
+		$host = getenv('DB_HOST') ?: 'localhost';
+		$user = getenv('DB_USER') ?: 'root';
+		$pass = getenv('DB_PASS') ?: '';
+		$name = getenv('DB_NAME') ?: 'lms';
+
+		$connection = mysqli_connect($host, $user, $pass, $name);
+		if (!$connection) {
+			return 0;
+		}
+		$count = 0;
+		$query_run = mysqli_query($connection, "SELECT COUNT(*) AS total FROM `$table`");
+		if ($query_run && ($row = mysqli_fetch_assoc($query_run))) {
+			$count = (int)$row['total'];
+		}
+		if ($query_run) {
+			mysqli_free_result($query_run);
+		}
+		mysqli_close($connection);
+		return $count;
+	}
+
+	function get_author_count(){
+		return lms_table_count('authors');
 	}
 
 	function get_user_count(){
-		$connection = mysqli_connect("localhost","root","");
-		$db = mysqli_select_db($connection,"lms");
-		$user_count = 0;
-		$query = "select count(*) as user_count from users";
-		$query_run = mysqli_query($connection,$query);
-		while ($row = mysqli_fetch_assoc($query_run)){
-			$user_count = $row['user_count'];
-		}
-		return($user_count);
+		return lms_table_count('users');
 	}
 
 	function get_book_count(){
-		$connection = mysqli_connect("localhost","root","");
-		$db = mysqli_select_db($connection,"lms");
-		$book_count = 0;
-		$query = "select count(*) as book_count from books";
-		$query_run = mysqli_query($connection,$query);
-		while ($row = mysqli_fetch_assoc($query_run)){
-			$book_count = $row['book_count'];
-		}
-		return($book_count);
+		return lms_table_count('books');
 	}
 
 	function get_issue_book_count(){
-		$connection = mysqli_connect("localhost","root","");
-		$db = mysqli_select_db($connection,"lms");
-		$issue_book_count = 0;
-		$query = "select count(*) as issue_book_count from issued_books";
-		$query_run = mysqli_query($connection,$query);
-		while ($row = mysqli_fetch_assoc($query_run)){
-			$issue_book_count = $row['issue_book_count'];
-		}
-		return($issue_book_count);
+		return lms_table_count('issued_books');
 	}
 
 	function get_category_count(){
-		$connection = mysqli_connect("localhost","root","");
-		$db = mysqli_select_db($connection,"lms");
-		$cat_count = 0;
-		$query = "select count(*) as cat_count from category";
-		$query_run = mysqli_query($connection,$query);
-		while ($row = mysqli_fetch_assoc($query_run)){
-			$cat_count = $row['cat_count'];
-		}
-		return($cat_count);
+		return lms_table_count('category');
 	}
 ?>
