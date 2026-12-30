@@ -1,27 +1,33 @@
 <?php
 	require("functions.php");
 	session_start();
+	if (!isset($_SESSION['email'])) {
+		header('Location: index.php');
+		exit;
+	}
+	$esc = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>Dashboard</title>
-	<meta charset="utf-8" name="viewport" content="width=device-width,intial-scale=1">
+	<title>LMS | Change Admin Password</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" type="text/css" href="../bootstrap-4.4.1/css/bootstrap.min.css">
   	<script type="text/javascript" src="../bootstrap-4.4.1/js/juqery_latest.js"></script>
   	<script type="text/javascript" src="../bootstrap-4.4.1/js/bootstrap.min.js"></script>
 </head>
 <body>
-	<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+	<nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Primary navigation">
 		<div class="container-fluid">
 			<div class="navbar-header">
 				<a class="navbar-brand" href="admin_dashboard.php">Library Management System (LMS)</a>
 			</div>
-			<font style="color: white"><span><strong>Welcome: <?php echo $_SESSION['name'];?></strong></span></font>
-			<font style="color: white"><span><strong>Email: <?php echo $_SESSION['email'];?></strong></font>
+			<span class="navbar-text text-white mr-3"><strong>Welcome: <?php echo $esc($_SESSION['name'] ?? ''); ?></strong></span>
+			<span class="navbar-text text-white mr-3"><strong>Email: <?php echo $esc($_SESSION['email'] ?? ''); ?></strong></span>
 		    <ul class="nav navbar-nav navbar-right">
 		      <li class="nav-item dropdown">
-	        	<a class="nav-link dropdown-toggle" data-toggle="dropdown">My Profile </a>
+	        	<a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-expanded="false">My Profile</a>
 	        	<div class="dropdown-menu">
 	        		<a class="dropdown-item" href="view_profile.php">View Profile</a>
 	        		<div class="dropdown-divider"></div>
@@ -36,24 +42,28 @@
 		    </ul>
 		</div>
 	</nav><br>
-	<span><marquee>This is library mangement system. Library opens at 8:00 AM and close at 8:00 PM</marquee></span><br><br>
-		<center><h4>Change Admin Password</h4><br></center>
-		<div class="row">
-			<div class="col-md-4"></div>
+	<div class="container-fluid">
+		<div class="alert alert-info mb-3" role="status">
+			This is the Library Management System. The library opens at 8:00 AM and closes at 8:00 PM.
+		</div>
+	</div>
+	<main class="container-fluid">
+		<h4 class="text-center mb-4">Change Admin Password</h4>
+		<div class="row justify-content-center">
 			<div class="col-md-4">
 				<form action="update_password.php" method="post">
 					<div class="form-group">
-						<label for="password">Enter Password:</label>
-						<input type="password" class="form-control" name="old_password">
+						<label for="old_password">Current Password:</label>
+						<input type="password" id="old_password" class="form-control" name="old_password" autocomplete="current-password" required>
 					</div>
 					<div class="form-group">
-						<label for="New Password">Enter New Password:</label>
-						<input type="password" name="new_password" class="form-control">
+						<label for="new_password">New Password:</label>
+						<input type="password" id="new_password" name="new_password" class="form-control" autocomplete="new-password" required>
 					</div>
 					<button type="submit" name="update" class="btn btn-primary">Update Password</button>
 				</form>
 			</div>
-			<div class="col-md-4"></div>
 		</div>
+	</main>
 </body>
 </html>
