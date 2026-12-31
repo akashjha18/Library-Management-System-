@@ -1,15 +1,12 @@
 <?php
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+
 	function lms_table_count($table){
 		$allowed = array('authors', 'users', 'books', 'issued_books', 'category');
 		if (!in_array($table, $allowed, true)) {
 			return 0;
 		}
-		$host = getenv('DB_HOST') ?: 'localhost';
-		$user = getenv('DB_USER') ?: 'root';
-		$pass = getenv('DB_PASS') ?: '';
-		$name = getenv('DB_NAME') ?: 'lms';
-
-		$connection = mysqli_connect($host, $user, $pass, $name);
+		$connection = lms_db_connect();
 		if (!$connection) {
 			return 0;
 		}

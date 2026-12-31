@@ -1,17 +1,10 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['id'])) {
-		header('Location: index.php');
-		exit;
-	}
-
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$db_name = getenv('DB_NAME') ?: 'lms';
+	require_once __DIR__ . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_user();
 
 	$rows = array();
-	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	$connection = lms_db_connect();
 	if ($connection) {
 		$stmt = mysqli_prepare($connection, 'SELECT book_name, book_author, book_no FROM issued_books WHERE student_id = ? AND status = 1');
 		$student_id = (int)$_SESSION['id'];

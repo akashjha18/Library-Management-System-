@@ -1,17 +1,9 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_admin();
 
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$db_name = getenv('DB_NAME') ?: 'lms';
-
-	$rows = array();
-	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	$connection = lms_db_connect();
 	if ($connection) {
 		$query_run = mysqli_query($connection, 'SELECT name, email, mobile, address FROM users');
 		if ($query_run) {

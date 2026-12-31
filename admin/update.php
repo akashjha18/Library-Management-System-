@@ -1,25 +1,19 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_admin();
+	lms_require_post_csrf();
 
-	$name = trim($_POST['name'] ?? '');
-	$email = trim($_POST['email'] ?? '');
-	$mobile = trim($_POST['mobile'] ?? '');
+	$name = trim((string)($_POST['name'] ?? ''));
+	$email = trim((string)($_POST['email'] ?? ''));
+	$mobile = trim((string)($_POST['mobile'] ?? ''));
 
-	if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !ctype_digit($mobile)) {
+	if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !lms_is_valid_phone($mobile)) {
 		echo '<script type="text/javascript">alert("Please provide valid admin profile details.");window.location.href = "edit_profile.php";</script>';
 		exit;
 	}
 
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$db_name = getenv('DB_NAME') ?: 'lms';
-
-	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	$connection = lms_db_connect();
 	if (!$connection) {
 		http_response_code(500);
 		exit('Database connection failed.');
@@ -27,9 +21,12 @@
 
 	$current_email = (string)$_SESSION['email'];
 	$stmt = mysqli_prepare($connection, 'UPDATE admins SET name = ?, email = ?, mobile = ? WHERE email = ?');
-	mysqli_stmt_bind_param($stmt, 'ssss', $name, $email, $mobile, $current_email);
-	$ok = mysqli_stmt_execute($stmt);
-	mysqli_stmt_close($stmt);
+	$ok = false;
+	if ($stmt) {
+		mysqli_stmt_bind_param($stmt, 'ssss', $name, $email, $mobile, $current_email);
+		$ok = mysqli_stmt_execute($stmt);
+		mysqli_stmt_close($stmt);
+	}
 	mysqli_close($connection);
 
 	if ($ok) {
