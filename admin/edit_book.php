@@ -1,9 +1,7 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_admin();
 
 	$bn = isset($_GET['bn']) && ctype_digit((string)$_GET['bn']) ? (int)$_GET['bn'] : 0;
 	if ($bn <= 0) {
@@ -11,18 +9,14 @@
 		exit;
 	}
 
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$db_name = getenv('DB_NAME') ?: 'lms';
-
-	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	$connection = lms_db_connect();
 	if (!$connection) {
 		http_response_code(500);
 		exit('Database connection failed.');
 	}
 
 	if (isset($_POST['update'])) {
+		lms_require_post_csrf();
 		$book_name = trim($_POST['book_name'] ?? '');
 		$author_id = (int)($_POST['author_id'] ?? 0);
 		$cat_id = (int)($_POST['cat_id'] ?? 0);
@@ -106,6 +100,7 @@
 		<div class="row justify-content-center">
 			<div class="col-md-4">
 				<form action="" method="post">
+					<?php echo lms_csrf_field(); ?>
 					<div class="form-group">
 						<label for="book_no">Book Number:</label>
 						<input type="text" id="book_no" name="book_no" value="<?php echo $esc($book_no); ?>" class="form-control" disabled>

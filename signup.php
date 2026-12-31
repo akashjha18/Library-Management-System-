@@ -1,3 +1,7 @@
+<?php
+	require_once __DIR__ . '/includes/bootstrap.php';
+	lms_session_start();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -67,6 +71,7 @@
 		<section class="col-md-8" id="main_content" aria-labelledby="signup-heading">
 			<h3 class="text-center mb-4" id="signup-heading"><u>User Registration Form</u></h3>
 			<form action="register.php" method="post">
+					<?php echo lms_csrf_field(); ?>
 				<div class="form-group">
 					<label for="name">Full Name:</label>
 					<input type="text" id="name" name="name" class="form-control" autocomplete="name" required>

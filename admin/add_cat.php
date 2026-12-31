@@ -1,19 +1,14 @@
 <?php
 	require("functions.php");
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_admin();
 
 	if (isset($_POST['add_cat'])) {
+		lms_require_post_csrf();
 		$cat_name = trim($_POST['cat_name'] ?? '');
 		if ($cat_name !== '') {
-			$host = getenv('DB_HOST') ?: 'localhost';
-			$user = getenv('DB_USER') ?: 'root';
-			$pass = getenv('DB_PASS') ?: '';
-			$db_name = getenv('DB_NAME') ?: 'lms';
-			$connection = mysqli_connect($host, $user, $pass, $db_name);
+			$connection = lms_db_connect();
 			if ($connection) {
 				$stmt = mysqli_prepare($connection, 'INSERT INTO category (cat_name) VALUES (?)');
 				mysqli_stmt_bind_param($stmt, 's', $cat_name);
@@ -105,6 +100,7 @@
 		<div class="row justify-content-center">
 			<div class="col-md-4">
 				<form action="" method="post">
+					<?php echo lms_csrf_field(); ?>
 					<div class="form-group">
 						<label for="cat_name">Category Name:</label>
 						<input type="text" id="cat_name" class="form-control" name="cat_name" required>

@@ -1,17 +1,9 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_admin();
 
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$db_name = getenv('DB_NAME') ?: 'lms';
-
-	$rows = array();
-	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	$connection = lms_db_connect();
 	if ($connection) {
 		$sql = 'SELECT issued_books.book_name, issued_books.book_author, issued_books.book_no, users.name FROM issued_books LEFT JOIN users ON issued_books.student_id = users.id WHERE issued_books.status = 0';
 		$query_run = mysqli_query($connection, $sql);

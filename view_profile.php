@@ -1,21 +1,14 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
-
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$db_name = getenv('DB_NAME') ?: 'lms';
+	require_once __DIR__ . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_user();
 
 	$name = '';
 	$email = '';
 	$mobile = '';
 	$address = '';
 
-	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	$connection = lms_db_connect();
 	if ($connection) {
 		$stmt = mysqli_prepare($connection, 'SELECT name, email, mobile, address FROM users WHERE email = ? LIMIT 1');
 		$session_email = (string)$_SESSION['email'];

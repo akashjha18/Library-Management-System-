@@ -1,17 +1,10 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['id'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once __DIR__ . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_user();
 
 	function get_user_issue_book_count(){
-		$host = getenv('DB_HOST') ?: 'localhost';
-		$user = getenv('DB_USER') ?: 'root';
-		$pass = getenv('DB_PASS') ?: '';
-		$name = getenv('DB_NAME') ?: 'lms';
-
-		$connection = mysqli_connect($host, $user, $pass, $name);
+		$connection = lms_db_connect();
 		if (!$connection) {
 			return 0;
 		}

@@ -1,18 +1,10 @@
 <?php
 	require("functions.php");
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_admin();
 
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$db_name = getenv('DB_NAME') ?: 'lms';
-
-	$rows = array();
-	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	$connection = lms_db_connect();
 	if ($connection) {
 		$query_run = mysqli_query($connection, 'SELECT cat_id, cat_name FROM category');
 		if ($query_run) {
@@ -120,7 +112,7 @@
 								<td><?php echo $esc($row['cat_name']); ?></td>
 								<td>
 									<a class="btn btn-sm btn-outline-primary" href="edit_cat.php?cid=<?php echo urlencode((string)$row['cat_id']); ?>">Edit</a>
-									<a class="btn btn-sm btn-outline-danger" href="delete_cat.php?cid=<?php echo urlencode((string)$row['cat_id']); ?>">Delete</a>
+									<form action="delete_cat.php" method="post" class="d-inline"><?php echo lms_csrf_field(); ?><input type="hidden" name="cid" value="<?php echo $esc($row['cat_id']); ?>"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form>
 								</td>
 							</tr>
 							<?php endforeach; ?>

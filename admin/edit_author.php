@@ -1,9 +1,7 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_admin();
 
 	$aid = isset($_GET['aid']) && ctype_digit((string)$_GET['aid']) ? (int)$_GET['aid'] : 0;
 	if ($aid <= 0) {
@@ -11,18 +9,14 @@
 		exit;
 	}
 
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$db_name = getenv('DB_NAME') ?: 'lms';
-
-	$connection = mysqli_connect($host, $user, $pass, $db_name);
+	$connection = lms_db_connect();
 	if (!$connection) {
 		http_response_code(500);
 		exit('Database connection failed.');
 	}
 
 	if (isset($_POST['update_author'])) {
+		lms_require_post_csrf();
 		$author_name = trim($_POST['author_name'] ?? '');
 		if ($author_name !== '') {
 			$stmt = mysqli_prepare($connection, 'UPDATE authors SET author_name = ? WHERE author_id = ?');
@@ -94,6 +88,7 @@
 		<div class="row justify-content-center">
 			<div class="col-md-4">
 				<form action="" method="post">
+					<?php echo lms_csrf_field(); ?>
 					<div class="form-group">
 						<label for="author_name">Author Name:</label>
 						<input type="text" id="author_name" class="form-control" name="author_name" value="<?php echo $esc($author_name); ?>" required>

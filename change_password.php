@@ -1,9 +1,7 @@
 <?php
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once __DIR__ . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_user();
 	$esc = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -51,6 +49,7 @@
 		<div class="row justify-content-center">
 			<div class="col-md-4">
 				<form action="update_password.php" method="post">
+					<?php echo lms_csrf_field(); ?>
 					<div class="form-group">
 						<label for="old_password">Current Password:</label>
 						<input type="password" id="old_password" class="form-control" name="old_password" autocomplete="current-password" required>

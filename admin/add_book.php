@@ -1,12 +1,11 @@
 <?php
 	require("functions.php");
-	session_start();
-	if (!isset($_SESSION['email'])) {
-		header('Location: index.php');
-		exit;
-	}
+	require_once dirname(__DIR__) . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_admin();
 
 	if (isset($_POST['add_book'])) {
+		lms_require_post_csrf();
 		$book_name = trim($_POST['book_name'] ?? '');
 		$author_id = (int)($_POST['book_author'] ?? 0);
 		$cat_id = (int)($_POST['book_category'] ?? 0);
@@ -14,11 +13,7 @@
 		$book_price = (int)($_POST['book_price'] ?? 0);
 
 		if ($book_name !== '' && $author_id > 0 && $cat_id > 0 && $book_no > 0 && $book_price >= 0) {
-			$host = getenv('DB_HOST') ?: 'localhost';
-			$user = getenv('DB_USER') ?: 'root';
-			$pass = getenv('DB_PASS') ?: '';
-			$db_name = getenv('DB_NAME') ?: 'lms';
-			$connection = mysqli_connect($host, $user, $pass, $db_name);
+			$connection = lms_db_connect();
 			if ($connection) {
 				$stmt = mysqli_prepare($connection, 'INSERT INTO books (book_name, author_id, cat_id, book_no, book_price) VALUES (?, ?, ?, ?, ?)');
 				mysqli_stmt_bind_param($stmt, 'siiii', $book_name, $author_id, $cat_id, $book_no, $book_price);
@@ -110,6 +105,7 @@
 		<div class="row justify-content-center">
 			<div class="col-md-4">
 				<form action="" method="post">
+					<?php echo lms_csrf_field(); ?>
 					<div class="form-group">
 						<label for="book_name">Book Name:</label>
 						<input type="text" id="book_name" name="book_name" class="form-control" required>

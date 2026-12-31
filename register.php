@@ -1,32 +1,40 @@
 <?php
-	$host = getenv('DB_HOST') ?: 'localhost';
-	$user = getenv('DB_USER') ?: 'root';
-	$pass = getenv('DB_PASS') ?: '';
-	$name = getenv('DB_NAME') ?: 'lms';
+	require_once __DIR__ . '/includes/bootstrap.php';
+	lms_session_start();
+	lms_require_post_csrf();
 
-	$connection = mysqli_connect($host, $user, $pass, $name);
-	if (!$connection) {
-		http_response_code(500);
-		exit('Database connection failed.');
-	}
-
-	$fullname = trim($_POST['name'] ?? '');
-	$email = trim($_POST['email'] ?? '');
+	$fullname = trim((string)($_POST['name'] ?? ''));
+	$email = trim((string)($_POST['email'] ?? ''));
 	$password = (string)($_POST['password'] ?? '');
-	$mobile = trim($_POST['mobile'] ?? '');
-	$address = trim($_POST['address'] ?? '');
+	$mobile = trim((string)($_POST['mobile'] ?? ''));
+	$address = trim((string)($_POST['address'] ?? ''));
 
-	if ($fullname === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || !ctype_digit($mobile) || $address === '') {
-		mysqli_close($connection);
+	if ($fullname === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || !lms_is_valid_phone($mobile) || $address === '') {
 		http_response_code(400);
 		echo '<script type="text/javascript">alert("Please provide valid registration details.");window.location.href = "signup.php";</script>';
 		exit;
 	}
 
+	$connection = lms_db_connect();
+	if (!$connection) {
+		http_response_code(500);
+		exit('Database connection failed.');
+	}
+
+	$stored_password = lms_password_column_supports_hash($connection, 'users')
+		? lms_hash_password($password)
+		: $password;
+	if ($stored_password === $password) {
+		error_log('LMS registration stored plaintext password: widen users.password to VARCHAR(255).');
+	}
+
 	$stmt = mysqli_prepare($connection, 'INSERT INTO users (name, email, password, mobile, address) VALUES (?, ?, ?, ?, ?)');
-	mysqli_stmt_bind_param($stmt, 'sssss', $fullname, $email, $password, $mobile, $address);
-	$ok = mysqli_stmt_execute($stmt);
-	mysqli_stmt_close($stmt);
+	$ok = false;
+	if ($stmt) {
+		mysqli_stmt_bind_param($stmt, 'sssss', $fullname, $email, $stored_password, $mobile, $address);
+		$ok = mysqli_stmt_execute($stmt);
+		mysqli_stmt_close($stmt);
+	}
 	mysqli_close($connection);
 
 	if (!$ok) {
